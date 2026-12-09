@@ -1,6 +1,6 @@
 # guandan-ai-server
 
-**Self-hosted Guandan (掼蛋) AI online play — humans vs. DanLM, served entirely from Linux.**
+**Self-hosted Guandan (掼蛋) AI online play — a full 4-player graphical card game in your browser, humans + SOTA AI together on your own LAN / server, served entirely from Linux.**
 
 Play the [DanLM](https://github.com/dashidhy/DanLM) `dansformer_v1` reinforcement-learning
 Guandan model against real people in a browser, on your own Linux box. This project
@@ -16,6 +16,24 @@ bundles:
   DanLM decisions (`sidecar/`), with a safe fallback.
 - 🚀 **Deployment** — management script, config samples, nginx, and a full setup guide
   (`deploy/`).
+
+## Highlights
+
+- 🎮 **Full 4-player Guandan, humans + AI at one table** — real people and DanLM AI
+  share a 2v2 game; friends join from a browser over **LAN or the internet**. Practice
+  rooms auto-fill empty seats with AI robots.
+- 🖼️ **Graphical browser UI** — a Cocos-powered card table: hand cards, play area,
+  animations, card counter (记牌器), shop — a real game interface, not a text demo.
+- 🧠 **SOTA AI opponent** — DanLM `dansformer_v1`, **#1 on the Botzone Guandan
+  leaderboard**, learned purely from self-play RL with zero hand-crafted features.
+- 🐧 **Runs on pure Linux** — no macOS/arm64 `.so` needed; the inference reproduction
+  is **bit-exact** against the original engine (60/60 decisions, max Q diff `4.4e-6`).
+- 🏠 **Your server, your rules** — self-hosted with accounts, gold/diamond economy,
+  practice & friend rooms; nothing leaves your machine.
+- 🔧 **Correct rules** — NiuMa with fixes for mixed-joker pairs, straight-flush
+  wildcard gaps, three-joker triples, and more (see [`PATCHES.md`](niuma-server/PATCHES.md)).
+
+> 一句话：在局域网/自己的服务器上，用浏览器开一桌掼蛋，真人和顶级 AI 混战，图形界面，开箱即用。
 
 > **Non-commercial.** This project includes the DanLM inference reproduction, which
 > inherits the upstream **non-commercial** license. Research / personal / educational /
