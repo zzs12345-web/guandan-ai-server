@@ -1,0 +1,62 @@
+# NiuMa modifications (this fork vs upstream `niuma-wj/server`)
+
+The `niuma-server/` and `client/` trees are based on the open-source
+[NiuMa](https://github.com/niuma-wj/server) project (MIT), with the following
+fixes and features added for the DanLM self-hosted online-play stack. This is a
+descriptive changelog (not a line-by-line diff); compare against upstream for
+exact deltas.
+
+## C++ server (`niuma-server/`)
+
+### Rules / card-combination correctness
+- **Mixed-joker pair bug** — big + small joker were treated as a valid pair
+  (shared `Joker` point bucket). Fixed across validation + candidate generation
+  (~13 sites, 5 files): `predicateCardGenre`, `makeOtherTable` (suit bucketing:
+  2 small / 2 big pair, 2+2 joker bomb, mixed colors only single),
+  `getCombinationCards`, `gatherOther`, plus a `getSameSuitJokerPair` helper.
+- **Three-jokers-as-triple bug** — `gatherOther` only checked same-suit for
+  `num==2`; `num>=3` now skips the joker bucket (3 jokers can never be legal).
+- **Straight-flush wildcard suit-gap** — a straight flush needing the heart
+  level card to fill a *suit* gap (not a rank gap) was never generated.
+  Fixed `takeSameSuit` (allow suit-gap fill) + 3 call sites + `getCombinationCards`
+  relaxation + `collectStraightFlush` hint sync (6 sites).
+
+### Networking / protocol
+- **HTTP partial-body bug** — single `recv` ignored `Content-Length`, dropping
+  bodies on mobile TCP fragmentation. Now loops `recv` by `Content-Length` with
+  `SO_RCVTIMEO` (5s). (`Framework/Network/HttpApiHandler`)
+- **Signature timestamp tolerance** — client device clocks drifting > 60s caused
+  "login expired" on room entry. `PlayerManager::verifySignature` tolerance
+  raised 60s → 300s.
+
+### Account / economy (added)
+- Forced register/login (guest mode removed): `POST /player/register`,
+  `/player/login`, `GET /player/capital/get`, `/personal/data`,
+  `POST /admin/recharge`. Password `sha256(pwd+SALT)`; AES-ciphertext name as
+  query key; idempotent schema migration on first request.
+- Round settlement gold (win/lose, double-down bonus) in `GuanDanRoom::endRound`;
+  per-round diamond table fee (`setDiamondNeed`); shop gold↔diamond routes.
+
+### Configuration
+- Hardcoded host IP moved toward configurable `/config.json` (`httpHost`,
+  `serverHost`, `wsUrl`) to survive DHCP drift.
+
+## Client (`client/`, Cocos Creator)
+- **Hand-cards blank bug** — `CardLayout` "arrange in one column" left `null`
+  slots (`columns.set(colId, null)`); `clear()` threw on `null`, permanently
+  blanking the hand. Fixed to `delete` + null-guard (source + hot-patched h5/pc
+  bundles).
+- Tribute visibility: level-card animation `realTime` only on first round;
+  tribute delayed 2s; practice-room `gameType` corrected to 1030.
+- Card counter (记牌器) panel; shop UI re-enabled; account login/register UI;
+  asset display enabled.
+
+## Sidecar (`sidecar/`)
+- New: DanLM brain (`danlm_adapter.py`) as the primary play-phase decision maker,
+  with a minimal safe fallback. See `sidecar/server.py`.
+
+## Notes
+- Upstream NiuMa is MIT; these modifications are provided under the same MIT
+  terms for the NiuMa-derived portions (see `niuma-server/LICENSE`,
+  `client/LICENSE`). The DanLM inference portions carry their own non-commercial
+  license (see `danlm/LICENSE` and the root `LICENSE`).

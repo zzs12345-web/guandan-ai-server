@@ -1,0 +1,43 @@
+# Example server.ini — copy to niuma-server/build/Server/server.ini and edit.
+# Replace placeholders (especially MySQL credentials and [Admin] key).
+
+[Server]
+server_id=guandan_001
+port=10086
+thread_num=4
+timer_threads=3
+access_address=0.0.0.0:10086
+ws_address=ws://0.0.0.0:9098/
+outter_threads=3
+inner_threads=4
+
+[Websocket]
+port=9098
+thread_num=2
+
+[Http]
+port=18080
+thread_num=4
+
+[Mysql]
+# NOTE the tcp:// prefix — strip it when using the mysql CLI.
+host=tcp://127.0.0.1:3306
+username=YOUR_DB_USER
+password=YOUR_DB_PASSWORD
+schema=niuma
+keep_connections=3
+max_connections=20
+thread_num=2
+
+[Redis]
+# Optional in single-machine mode.
+host=127.0.0.1
+port=6379
+password=
+database=0
+keep_connections=3
+max_connections=10
+
+[Admin]
+# Key for POST /admin/recharge — CHANGE THIS.
+key=CHANGE_ME_admin_key

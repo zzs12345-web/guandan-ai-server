@@ -1,0 +1,54 @@
+guandan-ai-server — License
+===========================
+
+This project bundles components under different licenses. **The project as a
+whole is restricted to NON-COMMERCIAL use**, because it includes the DanLM
+inference reproduction, which inherits the upstream DanLM non-commercial
+restriction. By using this project you agree to all component licenses below.
+
+Component licenses
+------------------
+
+1. `danlm/` — DanLM Linux inference reproduction (community derivative).
+   Apache License 2.0 WITH the non-commercial restriction (Section 10).
+   See `danlm/LICENSE`. Upstream: https://github.com/dashidhy/DanLM
+   Non-commercial purposes only (academic research, personal, educational,
+   evaluation). Commercial use requires the original copyright holder's
+   written permission.
+
+2. `niuma-server/` and `client/` — based on the NiuMa project (MIT), with
+   modifications (see `niuma-server/PATCHES.md`). See `niuma-server/LICENSE`
+   and `client/LICENSE`. Upstream: https://github.com/niuma-wj/server
+
+3. `sidecar/`, `deploy/`, `docs/`, `examples/` — original integration glue by
+   the guandan-ai-server contributors, released under the MIT License (below),
+   BUT note that running them together with the DanLM components is subject to
+   the DanLM non-commercial restriction above.
+
+Model weights
+-------------
+No model weights are distributed in this repository. The DanLM checkpoint
+(`dansformer_v1_best_eval.pt`) must be obtained from the upstream DanLM
+repository under its non-commercial license.
+
+MIT License (for the original glue code in component 3)
+-------------------------------------------------------
+Copyright (c) 2026 guandan-ai-server contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

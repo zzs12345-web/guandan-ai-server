@@ -1,0 +1,26 @@
+guandan-ai-server
+=================
+
+A self-hosted Guandan (掼蛋) AI online-play server: humans play against the
+DanLM `dansformer_v1` reinforcement-learning model in a browser, served entirely
+from Linux.
+
+This project builds on, and owes its existence to:
+
+* **DanLM** — https://github.com/dashidhy/DanLM
+  The model, training method (self-play RL + next-token prediction), and
+  competition baselines. The Linux inference path in `danlm/` is an independent
+  community reproduction of the DanLM inference engine, validated bit-exact
+  against the original. All credit for the model belongs to the DanLM authors.
+  Licensed Apache-2.0 with a non-commercial restriction.
+
+* **NiuMa** — https://github.com/niuma-wj/server
+  The open-source C++ card-game server and Cocos client (MIT). The
+  `niuma-server/` and `client/` trees are NiuMa with bug fixes and features added
+  for this stack (see `niuma-server/PATCHES.md`).
+
+The integration glue (sidecar, DanLM protocol adapter, deployment scripts,
+documentation) is original work by the guandan-ai-server contributors.
+
+This is a community project, not an official release of DanLM or NiuMa.
+Non-commercial use only (see LICENSE). No model weights are redistributed.

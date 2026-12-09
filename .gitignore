@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pt
+*.onnx
+.venv/
+niuma-server/build/
+client/node_modules/
+client/temp/
+client/library/
+*.log
