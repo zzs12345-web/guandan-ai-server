@@ -5,6 +5,15 @@ specification was recovered by capturing activations/decisions from the original
 engine on its native platform and reproducing them bit-exact in PyTorch. It is
 what `danlm/encoder.py` and `danlm/model.py` implement.
 
+> **2026-12-10 — full-context bit-exact.** Beyond the play phase, the event context is
+> now fully replicated and verified (probes v10–v12): **relative seat perspective**
+> (decider always `P0`, others `(seat-my_seat)%4` — the fix for non-0 seats bombing their
+> own partner), `<Finished>` / wind `<wind>` / trick-end `<sub>`, a **dynamic** trick-end
+> pass threshold (`alive - (max_player_alive?1:0)`), tribute/return tokens
+> (give `[86,88,P_giver,card]`, back `[87,P_recv,P_giver,card]`), and per-type card order
+> (full-house trips first; sequences by declared rank with wildcards filling gaps).
+> Token-stream replay: **87/87** decisions exact across all four seats; tribute **4/4**.
+
 ## Card representation
 
 - 54 card types, integer `0..53`:

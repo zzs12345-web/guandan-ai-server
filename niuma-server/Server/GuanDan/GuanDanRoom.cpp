@@ -414,6 +414,7 @@ namespace NiuMa
 		_refundTributeTip.clear();
 		_presentTributeCards.clear();
 		_refundPlayers = 0;
+		_sidecarBacks.clear();
 		for (int i = 0; i < 4; i++) {
 			_lastFinishedSeats[i] = _finishedSeats[i];
 			_finishedSeats[i] = -1;
@@ -1359,6 +1360,7 @@ namespace NiuMa
 		// 重新发送手牌
 		sendHandCard(avatar);
 		int seat = avatar->getRefundTributeSeat();
+		_sidecarBacks.emplace_back(avatar->getSeat(), seat, card);
 		GuanDanAvatar* avatar1 = dynamic_cast<GuanDanAvatar*>(getAvatar(seat).get());
 		if (avatar != nullptr) {
 			std::stringstream ss;
@@ -1386,6 +1388,7 @@ namespace NiuMa
 		}
 		if (_tribute == _refundPlayers) {
 			// 全部完成还贡
+			sidecarNotifyTribute();
 			// 向所有玩家发送进/还贡流程结束通知
 			MsgTributeComplete msg;
 			sendMessageToAll(msg);
@@ -2389,6 +2392,41 @@ namespace NiuMa
 		}
 	}
 
+	void GuanDanRoom::sidecarNotifyTribute() {
+		if (!GuanDanSidecar::isEnabled())
+			return;
+		// 进贡记录(前半 give) + 还贡记录(后半 back)，供 DanLM 上下文
+		std::string recs = "[";
+		bool first = true;
+		for (const auto& pr : _presentTributeCards) {
+			int giver = pr.first;
+			GuanDanAvatar* gav = dynamic_cast<GuanDanAvatar*>(getAvatar(giver).get());
+			int receiver = gav ? gav->getPresentTributeSeat() : -1;
+			std::string cs = GuanDanSidecar::cardToString(pr.second.getPoint(), pr.second.getSuit());
+			if (!first) recs += ",";
+			first = false;
+			recs += "{\"giver\":" + std::to_string(giver) + ",\"receiver\":" + std::to_string(receiver) + ",\"card\":\"" + cs + "\"}";
+		}
+		for (const auto& t : _sidecarBacks) {
+			int giver = std::get<0>(t);
+			int receiver = std::get<1>(t);
+			const PokerCard& c = std::get<2>(t);
+			std::string cs = GuanDanSidecar::cardToString(c.getPoint(), c.getSuit());
+			if (!first) recs += ",";
+			first = false;
+			recs += "{\"giver\":" + std::to_string(giver) + ",\"receiver\":" + std::to_string(receiver) + ",\"card\":\"" + cs + "\"}";
+		}
+		recs += "]";
+		for (int i = 0; i < 4; i++) {
+			GuanDanAvatar* av = dynamic_cast<GuanDanAvatar*>(getAvatar(i).get());
+			if (av == nullptr)
+				continue;
+			std::string json;
+			GuanDanSidecar::buildTribute(getId(), i, recs, json);
+			GuanDanSidecar::notify(getId(), i, json);
+		}
+	}
+
 	void GuanDanRoom::sidecarNotifyPlay(int seat) {
 		if (!GuanDanSidecar::isEnabled())
 			return;
@@ -2432,7 +2470,12 @@ namespace NiuMa
 			if (a == nullptr)
 				continue;
 			std::string json;
-			GuanDanSidecar::buildNotifyPlay(getId(), i, seat, curAction, greaterPos, greaterAction, json);
+			std::vector<int> rests;
+			for (int j = 0; j < 4; j++) {
+				GuanDanAvatar* av = dynamic_cast<GuanDanAvatar*>(getAvatar(j).get());
+				rests.push_back(av ? av->getCardNums() : 0);
+			}
+			GuanDanSidecar::buildNotifyPlay(getId(), i, seat, curAction, greaterPos, greaterAction, rests, json);
 			GuanDanSidecar::notify(getId(), i, json);
 		}
 	}

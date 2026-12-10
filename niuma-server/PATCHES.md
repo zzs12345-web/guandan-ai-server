@@ -60,3 +60,8 @@ exact deltas.
   terms for the NiuMa-derived portions (see `niuma-server/LICENSE`,
   `client/LICENSE`). The DanLM inference portions carry their own non-commercial
   license (see `danlm/LICENSE` and the root `LICENSE`).
+
+## DanLM 上下文集成（2026-12-10，sidecar 上下文 bit-exact 所需）
+- `GuanDanSidecar::buildNotifyPlay` 增加 `rest` 数组（各家剩牌），供旁车检测「出完/接风/动态圈终阈值」。
+- 新增 `GuanDanSidecar::buildTribute` + `GuanDanRoom::sidecarNotifyTribute`：还贡完成时把进贡/还贡记录 (giver,receiver,card) 发给旁车，DanLM 上下文补进贡 token。`GuanDanRoom` 增 `_sidecarBacks` 收集还贡。
+- 配套 Python 侧（danlm/encoder.py、sidecar/danlm_adapter.py）：相对座位视角、finished/wind/tribute token、动态圈终阈值、含百搭牌序。探针 v10–v12 逐 token 对拍 87/87 + 进贡 4/4 全等，zhou 实测通过。

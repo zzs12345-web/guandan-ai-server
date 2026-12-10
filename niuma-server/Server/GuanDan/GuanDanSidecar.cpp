@@ -233,11 +233,17 @@ namespace NiuMa
 
 	void GuanDanSidecar::buildNotifyPlay(const std::string& roomId, int seat,
 		int curPos, const std::string& curAction,
-		int greaterPos, const std::string& greaterAction, std::string& json) {
+		int greaterPos, const std::string& greaterAction,
+		const std::vector<int>& rests, std::string& json) {
 		Json::Value msg(Json::objectValue);
 		msg["type"] = "notify";
 		msg["stage"] = "play";
 		msg["curPos"] = curPos;
+		// 各家剩余牌数（供旁车检测「出完」/接风/动态圈终阈值）
+		Json::Value restArr(Json::arrayValue);
+		for (int i = 0; i < 4; i++)
+			restArr.append(i < static_cast<int>(rests.size()) ? rests[i] : 0);
+		msg["rest"] = restArr;
 		if (curAction.empty()) {
 			msg["curAction"] = Json::nullValue;
 		}
@@ -280,6 +286,21 @@ namespace NiuMa
 		msg["selfRank"] = selfRank;
 		msg["oppoRank"] = oppoRank;
 		msg["curRank"] = curRank;
+		Json::FastWriter writer;
+		json = writer.write(msg);
+	}
+
+	void GuanDanSidecar::buildTribute(const std::string& roomId, int seat,
+		const std::string& recordsJson, std::string& json) {
+		Json::Value msg(Json::objectValue);
+		msg["type"] = "notify";
+		msg["stage"] = "tribute";
+		Json::Value recs;
+		Json::Reader reader;
+		if (reader.parse(recordsJson, recs))
+			msg["records"] = recs;
+		else
+			msg["records"] = Json::arrayValue;
 		Json::FastWriter writer;
 		json = writer.write(msg);
 	}

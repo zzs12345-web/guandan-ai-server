@@ -111,7 +111,8 @@ namespace NiuMa
 		 */
 		static void buildNotifyPlay(const std::string& roomId, int seat,
 			int curPos, const std::string& curAction,
-			int greaterPos, const std::string& greaterAction, std::string& json);
+			int greaterPos, const std::string& greaterAction,
+			const std::vector<int>& rests, std::string& json);
 
 		/**
 		 * 构造 beginning 消息（开局通知）
@@ -120,6 +121,13 @@ namespace NiuMa
 			const std::vector<std::string>& handCards,
 			const std::string& selfRank, const std::string& oppoRank, const std::string& curRank,
 			std::string& json);
+
+		/**
+		 * 构造进贡/还贡通知（进贡完成后、出牌前）。recordsJson 为记录数组，
+		 * 前半 give 后半 back，每条 {giver, receiver, card}。
+		 */
+		static void buildTribute(const std::string& roomId, int seat,
+			const std::string& recordsJson, std::string& json);
 
 		/**
 		 * 构造 episodeOver 消息（小局结束，重置状态）

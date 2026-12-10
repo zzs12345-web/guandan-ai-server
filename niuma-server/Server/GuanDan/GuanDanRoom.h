@@ -343,6 +343,7 @@ namespace NiuMa
 
 		// 开局时通知旁车 beginning
 		void sidecarNotifyBeginning();
+		void sidecarNotifyTribute();
 
 		// 玩家出牌后通知旁车
 		void sidecarNotifyPlay(int seat);
@@ -528,6 +529,8 @@ namespace NiuMa
 
 		// 进贡牌列表，first-进贡玩家座位号，second-进贡牌
 		std::vector<std::pair<int, PokerCard> > _presentTributeCards;
+		// 供旁车 DanLM 上下文：还贡记录 (returner, back_to, card)
+		std::vector<std::tuple<int, int, PokerCard> > _sidecarBacks;
 
 		// 已还贡玩家数量
 		int _refundPlayers;
