@@ -65,3 +65,8 @@ exact deltas.
 - `GuanDanSidecar::buildNotifyPlay` 增加 `rest` 数组（各家剩牌），供旁车检测「出完/接风/动态圈终阈值」。
 - 新增 `GuanDanSidecar::buildTribute` + `GuanDanRoom::sidecarNotifyTribute`：还贡完成时把进贡/还贡记录 (giver,receiver,card) 发给旁车，DanLM 上下文补进贡 token。`GuanDanRoom` 增 `_sidecarBacks` 收集还贡。
 - 配套 Python 侧（danlm/encoder.py、sidecar/danlm_adapter.py）：相对座位视角、finished/wind/tribute token、动态圈终阈值、含百搭牌序。探针 v10–v12 逐 token 对拍 87/87 + 进贡 4/4 全等，zhou 实测通过。
+
+## 进贡/还贡亮牌（2026-12-11，规则对齐）
+- 原版 NiuMa：进贡结果只发给进贡人、还贡提示只发给进贡人，其余玩家看不到牌面——不符合掼蛋规则（进贡牌须亮明全桌，线下当面交牌即公开）。
+- 修复：`doPresentTribute` / `doRefundTribute` 复用聊天通道（`MsgChatServer` type=3 文本气泡）向全桌（含观众）广播「玩家【X】进贡黑桃K」「玩家【Y】还贡梅花3」，气泡挂对应玩家头顶约 5 秒；零客户端改动（客户端 `onChatServer`/`setChatText` 现成渲染）。
+- 时机：进贡/还贡动作完成即广播（含超时自动托管路径 `autoPresentTribute`/`autoRefundTribute`）；双贡时两张牌各自冒泡。文本拼法与原版还贡提示一致（`fromUtf8` 昵称 + `toString` 牌名，Linux 下恒等 UTF-8）。
