@@ -129,7 +129,8 @@ Self-play A/B (search team vs default DanLM, single rounds): ≤18 cards → 85.
 (120 rounds), ≤12 → 77.5%, ≤8 → 64.0%; the same search over *sampled* hidden hands
 (no peeking) scores 42.5%, so the gain comes from the information, not the search.
 Any missing data, state mismatch or exception falls back to the default DanLM path.
-An AI whose partner is a human seat never peeks. See `docs/peek-ai.md`.
+Every AI seat peeks by default, including the AI partner of a human seat
+(`GUANDAN_PEEK_PARTNER=0` restores the old exemption). See `docs/peek-ai.md`.
 
 ## Known limitations
 

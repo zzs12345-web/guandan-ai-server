@@ -48,8 +48,9 @@ if DANLM_ENABLED:
 # ------------------------------------------------------------------
 AI_SCHEME = os.environ.get("GUANDAN_AI_SCHEME", "danlm").strip().lower()
 PEEK_SCHEMES = {"peek12": 12, "peek18": 18, "peek27": 27}
-# 真人搭子的 AI 对家是否也偷看；默认否（2026-12-11 zhou：单人模式 AI 搭子用原 DanLM）
-PEEK_PARTNER = os.environ.get("GUANDAN_PEEK_PARTNER", "0") == "1"
+# 真人搭子的 AI 对家是否也偷看：默认是（2026-12-11 zhou：取消「搭子用原 DanLM」，全部 AI 默认偷看）。
+# 设 GUANDAN_PEEK_PARTNER=0 可恢复为「真人座位的 AI 对家不偷看」。
+PEEK_PARTNER = os.environ.get("GUANDAN_PEEK_PARTNER", "1") != "0"
 # 单次搜索的时间预算（秒），超时截断推演并用 DanLM 的 max Q 自举
 PEEK_BUDGET = float(os.environ.get("GUANDAN_PEEK_BUDGET", "10"))
 _peek = None
