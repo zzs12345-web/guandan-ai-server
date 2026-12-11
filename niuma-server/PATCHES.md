@@ -68,5 +68,5 @@ exact deltas.
 
 ## 进贡/还贡亮牌（2026-12-11，规则对齐）
 - 原版 NiuMa：进贡结果只发给进贡人、还贡提示只发给进贡人，其余玩家看不到牌面——不符合掼蛋规则（进贡牌须亮明全桌，线下当面交牌即公开）。
-- 修复：`doPresentTribute` / `doRefundTribute` 复用聊天通道（`MsgChatServer` type=3 文本气泡）向全桌（含观众）广播「玩家【X】进贡黑桃K」「玩家【Y】还贡梅花3」，气泡挂对应玩家头顶约 5 秒；零客户端改动（客户端 `onChatServer`/`setChatText` 现成渲染）。
-- 时机：进贡/还贡动作完成即广播（含超时自动托管路径 `autoPresentTribute`/`autoRefundTribute`）；双贡时两张牌各自冒泡。文本拼法与原版还贡提示一致（`fromUtf8` 昵称 + `toString` 牌名，Linux 下恒等 UTF-8）。
+- 修复：进贡气泡在全部进贡完成、路由定出后由 `doPresentTribute` 完成分支广播「进贡黑桃K→玩家X」（挂进贡人头顶约 5 秒，箭头指向收贡人，文本不含自己名字——气泡位置即身份）；`doRefundTribute` 同构广播「还贡梅花3→玩家X」（指向原进贡人）。复用聊天通道（`MsgChatServer` type=3），全桌含观众可见；零客户端改动（客户端 `onChatServer`/`setChatText` 现成渲染）。
+- 时机：单贡在唯一进贡完成时；双贡在两张全齐、比过大小路由定出后（去向依赖牌大小比较，首张进贡时接收方未定）；还贡在动作完成时。均含超时自动托管路径。文本 `toString` 牌名 + `fromUtf8` 昵称，Linux 下恒等 UTF-8。

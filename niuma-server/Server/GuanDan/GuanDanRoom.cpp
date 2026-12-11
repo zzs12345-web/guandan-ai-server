@@ -1151,22 +1151,6 @@ namespace NiuMa
 			msg.cardId = card.getId();
 			msg.send(session);
 		}
-		// 2026-12-11 进贡亮牌：借聊天气泡向全桌公告进贡牌（挂进贡人头顶5秒，双贡时各自冒泡）
-		{
-			std::stringstream ss;
-			std::string text;
-			std::string name;
-			card.toString(text);
-			BaseUtils::fromUtf8(avatar->getNickname(), name);
-			ss << "玩家【" << name << "】进贡" << text;
-			MsgChatServer chatMsg;
-			chatMsg.seat = avatar->getSeat();
-			chatMsg.type = 3;
-			chatMsg.index = 0;
-			chatMsg.text = ss.str();
-			chatMsg.playerId = avatar->getPlayerId();
-			sendMessageToAll(chatMsg, BaseUtils::EMPTY_STRING, true);
-		}
 		if (_tribute == static_cast<int>(_presentTributeCards.size())) {
 			// 已全部进贡，开始等待还贡
 			std::string text;
@@ -1185,6 +1169,20 @@ namespace NiuMa
 				avatar1->setRefundTributeText(text);
 				avatar1->setCardIn(card);
 				avatar->setPresentTributeSeat(seat);
+				// 2026-12-11 进贡亮牌：气泡挂进贡人头顶，箭头指向收贡人（路由已定）
+				{
+					std::string text1;
+					std::string name1;
+					card.toString(text1);
+					BaseUtils::fromUtf8(avatar1->getNickname(), name1);
+					MsgChatServer chatMsg;
+					chatMsg.seat = avatar->getSeat();
+					chatMsg.type = 3;
+					chatMsg.index = 0;
+					chatMsg.text = "进贡" + text1 + "→玩家" + name1;
+					chatMsg.playerId = avatar->getPlayerId();
+					sendMessageToAll(chatMsg, BaseUtils::EMPTY_STRING, true);
+				}
 			}
 			else {
 				const std::pair<int, PokerCard>& pr1 = _presentTributeCards.front();
@@ -1233,6 +1231,33 @@ namespace NiuMa
 				avatar4->setRefundTributeText(text);
 				avatar4->setCardIn(pr2.second);
 				avatar2->setPresentTributeSeat(seat2);
+				// 2026-12-11 双贡亮牌：两张气泡各自挂进贡人头顶，箭头指向各自收贡人
+				{
+					std::string text1;
+					std::string name1;
+					pr1.second.toString(text1);
+					BaseUtils::fromUtf8(avatar3->getNickname(), name1);
+					MsgChatServer chatMsg;
+					chatMsg.seat = pr1.first;
+					chatMsg.type = 3;
+					chatMsg.index = 0;
+					chatMsg.text = "进贡" + text1 + "→玩家" + name1;
+					chatMsg.playerId = avatar1->getPlayerId();
+					sendMessageToAll(chatMsg, BaseUtils::EMPTY_STRING, true);
+				}
+				{
+					std::string text2;
+					std::string name2;
+					pr2.second.toString(text2);
+					BaseUtils::fromUtf8(avatar4->getNickname(), name2);
+					MsgChatServer chatMsg;
+					chatMsg.seat = pr2.first;
+					chatMsg.type = 3;
+					chatMsg.index = 0;
+					chatMsg.text = "进贡" + text2 + "→玩家" + name2;
+					chatMsg.playerId = avatar2->getPlayerId();
+					sendMessageToAll(chatMsg, BaseUtils::EMPTY_STRING, true);
+				}
 			}
 			waitRefundTribute();
 		}
@@ -1393,14 +1418,20 @@ namespace NiuMa
 			sendHandCard(avatar1);
 			// 发送收到还贡提示
 			sendTipText(text, avatar1->getPlayerId());
-			// 2026-12-11 还贡亮牌：聊天气泡全桌公告（挂还贡人头顶5秒，文本复用上方还贡提示）
-			MsgChatServer chatMsg;
-			chatMsg.seat = avatar->getSeat();
-			chatMsg.type = 3;
-			chatMsg.index = 0;
-			chatMsg.text = text;
-			chatMsg.playerId = avatar->getPlayerId();
-			sendMessageToAll(chatMsg, BaseUtils::EMPTY_STRING, true);
+			// 2026-12-11 还贡亮牌：气泡挂还贡人头顶，箭头指向收还贡人（原进贡人）
+			{
+				std::string text1;
+				std::string name1;
+				card.toString(text1);
+				BaseUtils::fromUtf8(avatar1->getNickname(), name1);
+				MsgChatServer chatMsg;
+				chatMsg.seat = avatar->getSeat();
+				chatMsg.type = 3;
+				chatMsg.index = 0;
+				chatMsg.text = "还贡" + text1 + "→玩家" + name1;
+				chatMsg.playerId = avatar->getPlayerId();
+				sendMessageToAll(chatMsg, BaseUtils::EMPTY_STRING, true);
+			}
 		}
 		_refundPlayers++;
 		Session::Ptr session = avatar->getSession();
