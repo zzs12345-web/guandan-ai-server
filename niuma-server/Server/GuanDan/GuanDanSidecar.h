@@ -104,7 +104,7 @@ namespace NiuMa
 			const std::string& selfRank, const std::string& oppoRank, const std::string& curRank,
 			int curPos, const std::string& curAction,
 			int greaterPos, const std::string& greaterAction,
-			const std::string& actionList, std::string& json);
+			const std::string& actionList, const std::string& peekContext, std::string& json);
 
 		/**
 		 * 构造 notify play 消息（其他玩家出牌通知）

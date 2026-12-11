@@ -415,6 +415,7 @@ namespace NiuMa
 		_presentTributeCards.clear();
 		_refundPlayers = 0;
 		_sidecarBacks.clear();
+		_sidecarPlays.clear();
 		for (int i = 0; i < 4; i++) {
 			_lastFinishedSeats[i] = _finishedSeats[i];
 			_finishedSeats[i] = -1;
@@ -2368,7 +2369,7 @@ namespace NiuMa
 		std::string json;
 		GuanDanSidecar::buildActPlay(getId(), _current, handCards, rests, playAreas,
 			selfRank, oppoRank, curRank, curPos, curAction, greaterPos, greaterAction,
-			actionList, json);
+			actionList, buildSidecarPeekContext(), json);
 		int actIndex = 0;
 		if (!GuanDanSidecar::predict(getId(), _current, json, actIndex))
 			return false;
@@ -2447,10 +2448,7 @@ namespace NiuMa
 		}
 	}
 
-	void GuanDanRoom::sidecarNotifyTribute() {
-		if (!GuanDanSidecar::isEnabled())
-			return;
-		// 进贡记录(前半 give) + 还贡记录(后半 back)，供 DanLM 上下文
+	std::string GuanDanRoom::buildTributeRecordsJson() {
 		std::string recs = "[";
 		bool first = true;
 		for (const auto& pr : _presentTributeCards) {
@@ -2472,6 +2470,51 @@ namespace NiuMa
 			recs += "{\"giver\":" + std::to_string(giver) + ",\"receiver\":" + std::to_string(receiver) + ",\"card\":\"" + cs + "\"}";
 		}
 		recs += "]";
+		return recs;
+	}
+
+	std::string GuanDanRoom::buildSidecarPeekContext() {
+		Json::Value ctx(Json::objectValue);
+		Json::Value hands(Json::arrayValue);
+		Json::Value robots(Json::arrayValue);
+		for (int i = 0; i < 4; i++) {
+			GuanDanAvatar* av = dynamic_cast<GuanDanAvatar*>(getAvatar(i).get());
+			Json::Value hc(Json::arrayValue);
+			if (av != nullptr) {
+				const CardArray& cards = av->getCards();
+				for (const PokerCard& c : cards)
+					hc.append(GuanDanSidecar::cardToString(c.getPoint(), c.getSuit()));
+				if (av->isRobot())
+					robots.append(i);
+			}
+			hands.append(hc);
+		}
+		Json::Value plays(Json::arrayValue);
+		for (const auto& p : _sidecarPlays) {
+			Json::Value item(Json::objectValue);
+			item["seat"] = p.first;
+			Json::Value v;
+			Json::Reader reader;
+			if (reader.parse(p.second, v))
+				item["action"] = v;
+			plays.append(item);
+		}
+		Json::Value recs;
+		Json::Reader reader;
+		reader.parse(buildTributeRecordsJson(), recs);
+		ctx["allHands"] = hands;
+		ctx["plays"] = plays;
+		ctx["tribute"] = recs;
+		ctx["robots"] = robots;
+		Json::FastWriter writer;
+		return writer.write(ctx);
+	}
+
+	void GuanDanRoom::sidecarNotifyTribute() {
+		if (!GuanDanSidecar::isEnabled())
+			return;
+		// 进贡记录(前半 give) + 还贡记录(后半 back)，供 DanLM 上下文
+		std::string recs = buildTributeRecordsJson();
 		for (int i = 0; i < 4; i++) {
 			GuanDanAvatar* av = dynamic_cast<GuanDanAvatar*>(getAvatar(i).get());
 			if (av == nullptr)
@@ -2483,6 +2526,23 @@ namespace NiuMa
 	}
 
 	void GuanDanRoom::sidecarNotifyPlay(int seat) {
+		// 出牌记录（无论旁车是否启用都记，供 peek 方案重建局面）
+		{
+			GuanDanAvatar* hav = dynamic_cast<GuanDanAvatar*>(getAvatar(seat).get());
+			if (hav != nullptr) {
+				const PokerGenre& hg = hav->getOuttedGenre();
+				if (_rule->isValidGenre(hg.getGenre())) {
+					std::vector<std::string> gc;
+					const CardArray& hcards = hg.getCards();
+					for (const PokerCard& c : hcards)
+						gc.push_back(GuanDanSidecar::cardToString(c.getPoint(), c.getSuit()));
+					_sidecarPlays.emplace_back(seat, GuanDanSidecar::actionToJson(GuanDanSidecar::genreToString(hg.getGenre()), GuanDanSidecar::pointToString(hg.getOfficer().getPoint()), gc));
+				}
+				else {
+					_sidecarPlays.emplace_back(seat, GuanDanSidecar::actionToJson("PASS", "", std::vector<std::string>()));
+				}
+			}
+		}
 		if (!GuanDanSidecar::isEnabled())
 			return;
 		GuanDanAvatar* av = dynamic_cast<GuanDanAvatar*>(getAvatar(seat).get());

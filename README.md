@@ -110,6 +110,27 @@ Q-values (max abs diff `4.4e-6`), token stream 60/60 exact, feature round-trip
 
 Also contributed upstream: [dashidhy/DanLM#7](https://github.com/dashidhy/DanLM/pull/7).
 
+
+## Second AI scheme: endgame peek search (2026-12-11)
+
+A second decision scheme lives beside the default DanLM brain and is selected at
+startup — the default is unchanged pure DanLM.
+
+```bash
+./deploy/guandan.sh scheme          # show current scheme
+./deploy/guandan.sh scheme peek18   # AI seats with <=18 cards search using all hands
+./deploy/guandan.sh scheme danlm    # back to pure DanLM (default)
+```
+
+`peekN`: when the deciding AI seat holds **≤ N cards**, DanLM nominates its top-6
+candidates, each is simulated to the end of the round with the **real hands of all
+four seats** (deterministic DanLM continuation), and the best outcome is played.
+Self-play A/B (search team vs default DanLM, single rounds): ≤18 cards → 85.0%
+(120 rounds), ≤12 → 77.5%, ≤8 → 64.0%; the same search over *sampled* hidden hands
+(no peeking) scores 42.5%, so the gain comes from the information, not the search.
+Any missing data, state mismatch or exception falls back to the default DanLM path.
+An AI whose partner is a human seat never peeks. See `docs/peek-ai.md`.
+
 ## Known limitations
 
 - DanLM tribute / return-tribute / `<Finished>` / wind-intercept tokens are not yet

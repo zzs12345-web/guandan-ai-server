@@ -344,6 +344,10 @@ namespace NiuMa
 		// 开局时通知旁车 beginning
 		void sidecarNotifyBeginning();
 		void sidecarNotifyTribute();
+		// 进贡/还贡记录 JSON 数组字符串（give 在前 back 在后）
+		std::string buildTributeRecordsJson();
+		// peek 方案上下文：全桌手牌/出牌记录/进贡记录/机器人座位
+		std::string buildSidecarPeekContext();
 
 		// 玩家出牌后通知旁车
 		void sidecarNotifyPlay(int seat);
@@ -531,6 +535,8 @@ namespace NiuMa
 		std::vector<std::pair<int, PokerCard> > _presentTributeCards;
 		// 供旁车 DanLM 上下文：还贡记录 (returner, back_to, card)
 		std::vector<std::tuple<int, int, PokerCard> > _sidecarBacks;
+		// 2026-12-11 供旁车 peek 方案重建局面：本局出牌记录 (座位, 动作 JSON，含 PASS)
+		std::vector<std::pair<int, std::string> > _sidecarPlays;
 
 		// 已还贡玩家数量
 		int _refundPlayers;

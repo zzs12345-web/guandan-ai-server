@@ -132,6 +132,13 @@ class DanLMBrain:
             with self.lock:
                 self.tokenizers.pop(key, None)
 
+    def peek_tokens(self, room_id, seat):
+        """给 peek 方案核对用的 token 流快照（不含决策标记）；无会话返回 None。"""
+        key = self._key(room_id, seat)
+        with self.lock:
+            tk = self.tokenizers.get(key)
+            return list(tk.toks) if tk is not None else None
+
     def decide(self, room_id, seat, msg) -> int:
         """play act 决策 → actIndex（对齐 actionList，0=PASS）。"""
         key = self._key(room_id, seat)

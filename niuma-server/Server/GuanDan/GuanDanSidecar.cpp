@@ -10,6 +10,7 @@
 
 #include <sstream>
 #include <cstdlib>
+#include <algorithm>
 
 namespace NiuMa
 {
@@ -164,7 +165,7 @@ namespace NiuMa
 		const std::string& selfRank, const std::string& oppoRank, const std::string& curRank,
 		int curPos, const std::string& curAction,
 		int greaterPos, const std::string& greaterAction,
-		const std::string& actionList, std::string& json) {
+		const std::string& actionList, const std::string& peekContext, std::string& json) {
 		Json::Value msg(Json::objectValue);
 		msg["type"] = "act";
 		msg["stage"] = "play";
@@ -225,6 +226,17 @@ namespace NiuMa
 				msg["actionList"] = v;
 			else
 				msg["actionList"] = Json::arrayValue;
+		}
+		// 2026-12-11 peek 方案上下文：全桌手牌 / 本局出牌记录 / 进贡记录 / 机器人座位（可为空）
+		if (!peekContext.empty()) {
+			Json::Value v;
+			Json::Reader reader;
+			if (reader.parse(peekContext, v) && v.isObject()) {
+				msg["allHands"] = v["allHands"];
+				msg["plays"] = v["plays"];
+				msg["tribute"] = v["tribute"];
+				msg["robots"] = v["robots"];
+			}
 		}
 		msg["indexRange"] = 0;	// play 阶段不使用，占位
 		Json::FastWriter writer;
@@ -334,7 +346,12 @@ namespace NiuMa
 		std::string request = writer.write(req);
 
 		std::string response;
-		if (!HttpClient::post(HOST, PORT, "/predict", request, response, 2)) {
+		// 预测超时（秒）：环境变量 GUANDAN_SIDECAR_TIMEOUT，默认 2；peek 方案由 guandan.sh 调大
+		int timeoutSec = 2;
+		const char* envTimeout = getenv("GUANDAN_SIDECAR_TIMEOUT");
+		if (envTimeout != nullptr)
+			timeoutSec = std::max(1, atoi(envTimeout));
+		if (!HttpClient::post(HOST, PORT, "/predict", request, response, timeoutSec)) {
 			LOG_ERROR("GuanDanSidecar: predict HTTP failed");
 			return false;
 		}
