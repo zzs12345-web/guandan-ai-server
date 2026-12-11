@@ -10,6 +10,7 @@ from __future__ import annotations
 import numpy as np
 
 from danlm.combos import gen_moves, PASS, PASS_MOVE
+from danlm.encoder import DanTokenizer
 from danlm.encoder import (CARD_OFFSET, PLAYER_OFFSET, PTYPE_OFFSET, PTYPE_FINISHED,
                            RANK_OFFSET, FLAG_SUB, FLAG_WIND, order_play_cards,
                            TRI_GIVE, TRI_BACK, TRI_OPPO,
@@ -86,18 +87,13 @@ class TokenView:
                 self.length += 1
 
     def observe_tribute(self, records):
-        """进贡/还贡 token（与 DanTokenizer.observe_tribute 同语义）。records=[(giver,receiver,card)]，
-        前半 give 后半 back。必须在首手牌之前调用。"""
-        n = len(records) // 2
-        for i, (giver, receiver, card) in enumerate(records):
-            grel = (giver - self.viewer) % 4
-            if i < n:
-                arr = np.array([TRI_GIVE, TRI_OPPO, PLAYER_OFFSET + grel, CARD_OFFSET + card], dtype=np.int64)
-            else:
-                rrel = (receiver - self.viewer) % 4
-                arr = np.array([TRI_BACK, PLAYER_OFFSET + rrel, PLAYER_OFFSET + grel, CARD_OFFSET + card], dtype=np.int64)
-            self.parts.append(arr)
-            self.length += len(arr)
+        """进贡/还贡 token：直接调用生产版 DanTokenizer 的同一函数生成（单贡/双贡/抗贡三态由它定义），
+        保证与 sidecar 喂给 DanLM 的上下文逐 token 一致。必须在首手牌之前调用。"""
+        tk = DanTokenizer(self.level, self.viewer)
+        tk.observe_tribute(records)
+        arr = np.array(tk.toks[1:], dtype=np.int64)   # 去掉 level token（本视图已有）
+        self.parts.append(arr)
+        self.length += len(arr)
 
     def decision_tokens(self):
         return np.concatenate(self.parts + [np.array([PLAYER_OFFSET], dtype=np.int64)])
