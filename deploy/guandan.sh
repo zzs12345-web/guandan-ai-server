@@ -249,6 +249,7 @@ switch_scheme() {
     sleep 1
     start_sidecar
     start_server
+    start_nginx   # nginx 若已停，切完会「后端正常、页面打不开」；顺带确保在线（幂等）
 }
 
 # ------------------------------------------------------------
