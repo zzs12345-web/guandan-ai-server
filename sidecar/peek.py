@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import threading
 import time
 
@@ -69,8 +70,9 @@ def build_round(msg, seat):
 
 
 class PeekBrain:
-    def __init__(self, net, max_hand=18, top_m=6, budget=None, tail_cap=800):
+    def __init__(self, net, max_hand=18, top_m=6, budget=None, tail_cap=800, team_guard=True):
         self.kv = KVNet(net)
+        self.team_guard = team_guard and os.environ.get("GUANDAN_TEAM_GUARD", "1") != "0"
         self.tail_cap = tail_cap
         self.cfg = dict(n_worlds=1, reps=1, top_m=top_m, max_hand=max_hand, horizon=None,
                         temp=0.0, bootstrap=True, oracle=True, budget=budget)
@@ -105,6 +107,13 @@ class PeekBrain:
             mv = sa.choose(r, seat, root_moves=[m for _, m in pairs])
         if mv is None:
             return None, "not searched"
+        # 队伍护栏（与 DanLM 路径的 GUANDAN_TEAM_GUARD 同规则）：对家是当前圈最大出牌者时，
+        # 非出完牌一律不压对家——交回 DanLM（它自带同一护栏，通常会过牌）。
+        # 2026-12-14 zhou 反馈 AI 炸对家：离线统计 peek18 炸对家 0.33 次/局 vs 纯 DanLM 0.06。
+        if (self.team_guard and r.lead is not None and r.lead_seat == (seat + 2) % 4
+                and mv.type != PASS and len(mv.cards) < n):
+            self.stats["guarded"] = self.stats.get("guarded", 0) + 1
+            return None, "team-guard: partner leading, hand=%d" % n
         idx = next(i for i, m in pairs if m is mv)
         ms = (time.time() - t0) * 1000.0
         self.stats["searched"] += 1
